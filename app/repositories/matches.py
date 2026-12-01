@@ -904,6 +904,15 @@ class MatchRepository:
                         "result": "WON" if result["won"] else "LOST",
                         "timestamp": match_data.get("finishedAt", now),
                     }
+                    time_seconds = (
+                        match_data.get("finalizingTimeSeconds")
+                        if match_data["mode"] == "CLASSIC"
+                        else match_data.get("timeSeconds")
+                    )
+                    if time_seconds is None and isinstance(match_data.get("finalResult"), dict):
+                        time_seconds = match_data["finalResult"].get("timeSeconds")
+                    if type(time_seconds) is int and time_seconds >= 0:
+                        history_entry["timeSeconds"] = time_seconds
                     keys.extend(["ranking:global", f"user:{user_id}:history"])
                     arguments.extend([
                         user_id,

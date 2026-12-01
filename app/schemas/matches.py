@@ -143,3 +143,4 @@ class MatchResultDTO(BaseModel):
     caseId: str
     result: str
     timestamp: int
+    timeSeconds: Optional[int] = None

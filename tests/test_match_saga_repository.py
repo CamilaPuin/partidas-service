@@ -158,6 +158,7 @@ def test_confirmation_updates_ranking_and_history_once_and_replays_duplicate_ack
             },
         },
         "winnerId": "winner",
+        "timeSeconds": 77,
     }
     client.values["match:match-42"] = json.dumps(match)
     repository = MatchRepository(client)
@@ -171,6 +172,8 @@ def test_confirmation_updates_ranking_and_history_once_and_replays_duplicate_ack
     assert client.scores == {"winner": 100, "loser": 0}
     assert len(client.lists["user:winner:history"]) == 1
     assert len(client.lists["user:loser:history"]) == 1
+    assert json.loads(client.lists["user:winner:history"][0])["timeSeconds"] == 77
+    assert json.loads(client.lists["user:loser:history"][0])["timeSeconds"] == 77
     assert json.loads(client.values["match:match-42"])["sagaStatus"] == "CONFIRMED"
 
 
@@ -254,6 +257,8 @@ def test_classic_and_timed_confirmations_use_stored_terminal_participant(mode, t
         "matchId": f"{mode.lower()}-1", "mode": mode, "status": "FINISHED",
         "player1": "solo", "caseId": "case-1", "sagaStatus": "PENDING",
         "sagaEventId": f"event-{mode}", "correlationId": f"corr-{mode}", "finishedAt": 2000,
+        "finalizingTimeSeconds": 41 if mode == "CLASSIC" else None,
+        "finalResult": {"timeSeconds": 42} if mode == "TIMED" else None,
         "matchFinishedEvent": {
             "eventId": f"event-{mode}", "correlationId": f"corr-{mode}",
             "payload": {"matchId": f"{mode.lower()}-1", "mode": mode, "caseId": "case-1", "results": [terminal_result]},
@@ -266,6 +271,7 @@ def test_classic_and_timed_confirmations_use_stored_terminal_participant(mode, t
         f"{mode.lower()}-1", f"corr-{mode}", "CONFIRMED", [outcome_result]
     ) == "confirmed"
     assert len(client.lists["user:solo:history"]) == 1
+    assert json.loads(client.lists["user:solo:history"][0])["timeSeconds"] == (41 if mode == "CLASSIC" else 42)
     assert client.scores == {"solo": outcome_result["xpDelta"]}
 
 
