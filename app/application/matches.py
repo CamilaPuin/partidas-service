@@ -198,6 +198,7 @@ class MatchService:
                 "caseId": match_data["caseId"],
                 "result": "WON",
                 "timestamp": finalized_at,
+                "timeSeconds": time_taken,
             },
         )
         if completion["action"] == "replay":
